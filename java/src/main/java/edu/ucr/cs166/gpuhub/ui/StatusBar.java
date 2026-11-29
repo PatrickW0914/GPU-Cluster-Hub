@@ -1,5 +1,6 @@
 package edu.ucr.cs166.gpuhub.ui;
 
+import edu.ucr.cs166.gpuhub.db.Database;
 import edu.ucr.cs166.gpuhub.db.SqlErrors;
 import edu.ucr.cs166.gpuhub.service.AppClock;
 
@@ -11,6 +12,7 @@ import javax.swing.Timer;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
+import java.sql.SQLException;
 import java.time.format.DateTimeFormatter;
 
 /** The bottom line of the window: connection status on the left, the app's current time on the right. */
@@ -59,11 +61,21 @@ public final class StatusBar extends JPanel {
         }
         checking = true;
         // Opening the connection is the check; its metadata says what we are connected to.
-        DbTask.run(c -> c.getCatalog() + " as " + c.getMetaData().getUserName(),
-                where -> showConnection("● Connected to " + where, Messages.SUCCESS_COLOR, null),
+        DbTask.run(c -> new Check(c.getCatalog() + " as " + c.getMetaData().getUserName(), Database.hasTables(c)),
+                check -> {
+                    if (check.hasTables()) {
+                        showConnection("● Connected to " + check.where(), Messages.SUCCESS_COLOR, null);
+                    } else {
+                        showConnection("● Connected to " + check.where() + ", but the GPU Cluster Hub tables are missing",
+                                Messages.ERROR_COLOR, SqlErrors.message(new SQLException("", "42P01")));
+                    }
+                },
                 error -> showConnection("● Not connected", Messages.ERROR_COLOR,
                         SqlErrors.message(error) + " " + SqlErrors.detail(error)));
     }
+
+    /** What the connection check found. */
+    private record Check(String where, boolean hasTables) { }
 
     private void showConnection(String text, Color color, String toolTip) {
         checking = false;

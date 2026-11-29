@@ -52,6 +52,11 @@ public final class Inputs {
 
     /** A dropdown in which something must be chosen; returns the chosen key. */
     public static <K> K requiredChoice(String label, ChoiceBox<K> box) {
+        if (!box.isLoaded()) {
+            // Otherwise "... is required" would hide the real problem.
+            throw new InputException("The list of choices for " + label + " could not be loaded from the"
+                    + " database. Check that PostgreSQL is running, then open this screen again.");
+        }
         if (box.value() == null) {
             throw new InputException(label + " is required.");
         }

@@ -437,7 +437,8 @@ public final class DaoTestMain {
     // 3. Row counts
     // ------------------------------------------------------------------
 
-    private static Map<String, Long> rowCounts() throws SQLException {
+    /** The row count of every table; ErrorTestMain uses it too. */
+    static Map<String, Long> rowCounts() throws SQLException {
         Map<String, Long> counts = new TreeMap<>();
         try (Connection c = Database.open()) {
             for (String table : TABLES) { // fixed names from the list above, not input

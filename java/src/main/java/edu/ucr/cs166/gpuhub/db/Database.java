@@ -3,6 +3,7 @@ package edu.ucr.cs166.gpuhub.db;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Properties;
 
@@ -38,5 +39,16 @@ public final class Database {
         // Set here too, so it still applies if the configured URL leaves it out.
         props.setProperty("currentSchema", SCHEMA);
         return DriverManager.getConnection(config.url(), props);
+    }
+
+    /**
+     * True if this database has the gpuhub tables. A connection to the wrong database (for
+     * example "postgres") works, but every screen would then fail with "relation does not exist".
+     * Asks the JDBC metadata, so no SQL is needed.
+     */
+    public static boolean hasTables(Connection c) throws SQLException {
+        try (ResultSet tables = c.getMetaData().getTables(null, SCHEMA, "cluster_user", null)) {
+            return tables.next();
+        }
     }
 }

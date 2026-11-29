@@ -31,10 +31,28 @@ public final class SqlErrors {
     /** Returns the friendly message for an error. */
     public static String message(SQLException e) {
         String state = e.getSQLState() == null ? "" : e.getSQLState();
+        if (state.isEmpty()) {
+            return "Unexpected error: the action was not completed."; // not from the database (see DbTask)
+        }
         if (state.startsWith("08")) {
             return "Can't reach the database — check config/db.properties and that PostgreSQL is running.";
         }
+        if (state.startsWith("22")) {
+            return dataMessage(state);
+        }
         return switch (state) {
+            // Setup and connection problems
+            case "3D000" -> "That database doesn't exist — check the database name in db.url in"
+                    + " config/db.properties, or create it (createdb gpuhub).";
+            case "28000", "28P01" -> "The database refused the login — check db.user and db.password"
+                    + " in config/db.properties.";
+            case "42P01" -> "The GPU Cluster Hub tables are missing from this database — check db.url,"
+                    + " or load sql/01_schema.sql and data/load_data.sql into it.";
+            case "42501" -> "The database user in config/db.properties isn't allowed to do this.";
+            // The server was stopped or restarted while this connection was open
+            case "57P01", "57P02", "57P03" -> "The database server was stopped or restarted, so this action"
+                    + " was not completed. Start PostgreSQL and try again.";
+            // Rules of our schema
             case "23505" -> uniqueMessage(e);
             case "23503" -> foreignKeyMessage(e);
             case "23502" -> "Field " + columnLabel(e) + " is required.";
@@ -47,8 +65,23 @@ public final class SqlErrors {
             case "GH006" -> "That model version isn't verified for this environment.";
             case "GH007" -> "Not enough NVMe space on that node.";
             case "GH008" -> "A group's PI must be a Faculty user.";
-            case "40P01" -> "Someone else was changing the same data at that moment. Please try again.";
-            default -> "Unexpected database error (code " + (state.isEmpty() ? "unknown" : state) + ").";
+            // Two transactions got in each other's way
+            case "40P01", "40001" -> "Someone else was changing the same data at that moment. Please try again.";
+            default -> "Unexpected database error (code " + state + ").";
+        };
+    }
+
+    /**
+     * Class 22: a value PostgreSQL cannot store. The forms check lengths, numbers and dates first,
+     * so this only happens if a check is missing there; the database is the final authority.
+     */
+    private static String dataMessage(String state) {
+        return switch (state) {
+            case "22001" -> "A value is too long for its field.";
+            case "22003" -> "A number is too large for its field.";
+            case "22007", "22008" -> "A date or time is not valid.";
+            case "22P02" -> "A value has the wrong format for its field.";
+            default -> "A value is not valid for its field.";
         };
     }
 

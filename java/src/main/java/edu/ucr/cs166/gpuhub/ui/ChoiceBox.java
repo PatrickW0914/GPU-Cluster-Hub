@@ -14,6 +14,7 @@ import java.util.List;
 public final class ChoiceBox<K> extends JComboBox<Choice<K>> {
 
     private final Choice<K> none;
+    private boolean loaded = false; // false until the choices have come from the database once
 
     /** @param noneLabel text of the first item, such as "Any" for a filter */
     public ChoiceBox(String noneLabel) {
@@ -32,6 +33,12 @@ public final class ChoiceBox<K> extends JComboBox<Choice<K>> {
         if (selected != null) {
             select(selected);
         }
+        loaded = true;
+    }
+
+    /** False if the choices could not be loaded yet, for example because the database is down. */
+    public boolean isLoaded() {
+        return loaded;
     }
 
     /** The key of the selected choice, or null if nothing is chosen. */
