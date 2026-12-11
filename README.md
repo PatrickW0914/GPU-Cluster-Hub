@@ -116,7 +116,6 @@ java -cp target/gpuhub.jar:target/test-classes edu.ucr.cs166.gpuhub.DaoTestMain 
 java -cp target/gpuhub.jar:target/test-classes edu.ucr.cs166.gpuhub.BookingTestMain   # 27 passed, 0 failed
 java -cp target/gpuhub.jar:target/test-classes edu.ucr.cs166.gpuhub.ErrorTestMain     # 30 passed, 0 failed
 ```
-
 ## Setup instructions for Windows users
 
 These steps work on Windows 10 and Windows 11. Run every command in **PowerShell** (press the
