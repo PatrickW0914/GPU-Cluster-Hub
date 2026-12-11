@@ -159,8 +159,8 @@ $oldPath = [Environment]::GetEnvironmentVariable("Path", "User")
 $newPath = "C:\Program Files\PostgreSQL\16\bin;$jdk\bin;$env:USERPROFILE\tools\apache-maven-3.9.9\bin;$oldPath"
 [Environment]::SetEnvironmentVariable("Path", $newPath, "User")
 [Environment]::SetEnvironmentVariable("JAVA_HOME", $jdk, "User")
-[Environment]::SetEnvironmentVariable("PGUSER", "postgres", "User")          # psql logs in as postgres
-[Environment]::SetEnvironmentVariable("PGCLIENTENCODING", "UTF8", "User")    # read the .sql files as UTF-8
+[Environment]::SetEnvironmentVariable("PGUSER", "postgres", "User")          
+[Environment]::SetEnvironmentVariable("PGCLIENTENCODING", "UTF8", "User")  
 ```
 
 Check them in the **new** window:
@@ -197,9 +197,9 @@ if you used winget). Nothing shows on the screen while you type it; that is norm
 
 ```powershell
 createdb gpuhub
-psql -d gpuhub -f sql/01_schema.sql           # creates schema gpuhub: 15 tables, triggers, views, indexes
-psql -d gpuhub -f data/load_data.sql          # sample data; must show COMMIT (then ANALYZE) and no ERROR
-psql -d gpuhub -f tests/constraint_tests.sql  # optional check: ends with 46 passed, 0 failed
+psql -d gpuhub -f sql/01_schema.sql           
+psql -d gpuhub -f data/load_data.sql         
+psql -d gpuhub -f tests/constraint_tests.sql  
 ```
 
 If psql prints `WARNING: Console code page (437) differs from Windows code page (1252)`, you can
