@@ -107,6 +107,12 @@ java -jar target/gpuhub.jar
 ```
 
 ### 7. Run the tests (optional)
+From `gpu-cluster-hub/`
+
+```bash
+psql -d gpuhub -f tests/demo_cases.sql
+```
+
 
 From `java/`, after `mvn -q package`:
 
